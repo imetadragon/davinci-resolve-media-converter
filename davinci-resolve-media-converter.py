@@ -1354,7 +1354,13 @@ class MainWindow(BaseWindow):
             if path not in self.files_list:
                 self.files_list.append(path)
                 row_widget = FileRowWidget(path, self.lang, self._remove_file)
-                self.list_box.append(row_widget)
+                # Gtk.ListBox, GtkListBoxRow olmayan çocukları örtük olarak sarar.
+                # Bu sarma işlemini açıkça yapıyoruz ki silme/scroll_to işlemleri
+                # gerçek listbox çocuğu üzerinden çalışsın.
+                list_row = Gtk.ListBoxRow()
+                list_row.set_child(row_widget)
+                list_row.set_activatable(False)
+                self.list_box.append(list_row)
                 self.row_map[path] = row_widget
                 added = True
         if added:
@@ -1365,7 +1371,13 @@ class MainWindow(BaseWindow):
             return
         row_widget = self.row_map.pop(file_path, None)
         if row_widget is not None:
-            self.list_box.remove(row_widget)
+            parent = row_widget.get_parent()
+            if parent is self.list_box:
+                # Parent zaten ListBox ise (sarma yoksa) doğrudan widget'ı sil.
+                self.list_box.remove(row_widget)
+            elif parent is not None:
+                # Normal durum: parent, GtkListBoxRow sarmalayıcısıdır.
+                self.list_box.remove(parent)
         if file_path in self.files_list:
             self.files_list.remove(file_path)
         self._update_queue_count()
@@ -1484,7 +1496,10 @@ class MainWindow(BaseWindow):
         row_widget = self.row_map.get(file_path)
         if row_widget is not None:
             row_widget.set_status(status)
-            self.list_box.scroll_to(row_widget, Gtk.ListScrollFlags.NONE, None)
+            # Gtk.ListBox.scroll_to, GtkListBoxRow bekler.
+            list_row = row_widget.get_parent()
+            if isinstance(list_row, Gtk.ListBoxRow):
+                self.list_box.scroll_to(list_row, Gtk.ListScrollFlags.NONE, None)
 
         total = max(1, len(self.files_list))
         fraction = min(total, idx + 1) / total
