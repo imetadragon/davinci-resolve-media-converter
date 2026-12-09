@@ -1,64 +1,47 @@
 # DaVinci Resolve Media Converter (Linux)
 
-![Ekran Görüntüsü](sample.png)
+![Screenshot](sample.png)
 
-[English](#english) | [Türkçe](#türkçe) 
+A lightweight GTK4/Adwaita GUI tool for converting media codecs unsupported by DaVinci Resolve on Linux (such as AAC audio and H.264/H.265 video in the Free version).
 
+## Quick Guide
 
-<a name="english"></a>
+* **DaVinci Resolve Free:** Enable **Re-encode Video** and select **MPEG-4** (or **DNxHR LB/HQ**) with **PCM 24-bit** audio.
+* **DaVinci Resolve Studio:** Disable **Re-encode Video** (**Audio Only** mode) to copy the video stream untouched and convert AAC audio to **PCM** in seconds.
+* **Output Location:** Converted files are saved to an `./output/` subfolder inside each source file's directory.
 
-A practical GUI media converter for AAC audio codecs and h264/5 video codecs that are not supported in the Free or Studio versions of DaVinci Resolve on Linux.
+## Dependencies
 
-For the Free version, it is recommended to convert using the MPEG-4 mode with the **Re-encode Video** option.
+This lightweight AppImage relies on system packages instead of bundling heavy runtimes:
 
-Although DaVinci Resolve Studio supports h264/5 codecs, it does not support the AAC audio codec. Therefore, you can convert AAC to PCM in seconds using the **Audio Only** mode.
-
-## Prerequisites & Dependencies
-
-This application requires **FFmpeg** to be installed on your system to perform media conversions. You can install it via your distribution's package manager:
-
-- **Ubuntu / Debian:** `sudo apt install ffmpeg`
-- **Fedora:** `sudo dnf install ffmpeg`
-- **Arch Linux:** `sudo pacman -S ffmpeg`
+* **Ubuntu / Debian:**
+  ```bash
+  sudo apt install ffmpeg python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+  ```
+* **Fedora:**
+  ```bash
+  sudo dnf install ffmpeg python3-gobject gtk4 libadwaita
+  ```
+* **Arch Linux:**
+  ```bash
+  sudo pacman -S ffmpeg python-gobject gtk4 libadwaita
+  ```
 
 ## Features
-- Outputs are stored under the **./output** directory located in the same directory as the video.
 
-- Multiple Codec Options: MPEG-4, DNxHR LB, and DNxHR HQ modes.
+* **Video & Audio Presets:** MPEG-4, DNxHR LB, DNxHR HQ, and uncompressed PCM (24-bit / 16-bit).
+* **Stream Copy Mode:** Fast audio-only transcoding without re-encoding video.
+* **Batch Queue & Drag-and-Drop:** Drop individual files or entire folders directly into the window.
+* **Safe Overwrite & Cancel:** Prompts before overwriting existing outputs and cleans up incomplete files if stopped.
+* **Multi-Language & Persistent Settings:** Auto-detects system locale (EN, TR, DE, FR, ES; defaults to English) and remembers your last used preferences.
 
-- Drag & Drop Support: Ability to drop files directly into the interface.
+## Usage & Packaging
 
-- Batch Conversion: Queue and process multiple media files simultaneously.
-
-- Smart Memory (QSettings): Remembers last selected settings and interface language.
-
-
----
-
-<a name="türkçe"></a>
-
-Linux'ta DaVinci Resolve Ücretsiz veya Stüdyo versiyonunda desteklenmeyen AAC ses kodeği ve h264/5 video kodekleri için pratik bir grafik arayüzlü dönüştürücü.
-
-Ücretsiz sürüm için **Videoyu yeniden kodla** seçeneğiyle MPEG-4 modunda dönüştürmeniz önerilir.
-
-DaVinci Resolve Studio versiyonu h264/5 kodeklerini desteklese de AAC ses kodeğini desteklemiyor. Bu yüzden **Yalnızca Ses** modu ile AAC'yi PCM'e saniyeler içinde çevirebilirsiniz.
-
-
-## Gereksinimler ve Bağımlılıklar
-
-Uygulamanın medya dönüştürme işlemlerini gerçekleştirebilmesi için sisteminizde **FFmpeg** aracının kurulu olması gerekir. Kullandığınız dağıtımın paket yöneticisi ile kolayca kurabilirsiniz:
-
-- **Ubuntu / Debian:** `sudo apt install ffmpeg`
-- **Fedora:** `sudo dnf install ffmpeg`
-- **Arch Linux:** `sudo pacman -S ffmpeg`
-
-## Özellikler
-- Çıktılar videonun bulunduğu dizinde **./output** dizini altına depolanır.
-
-- Video için çoklu codec Seçenekleri: MPEG-4, DNxHR LB ve DNxHR HQ modları.
-
-- Sürükle-Bırak Desteği: Dosyaları doğrudan arayüze bırakabilme.
-
-- Toplu Dönüştürme: Aynı anda birden fazla medyayı kuyruğa alıp işleme.
-
-- Akıllı Hafıza (QSettings): Son seçilen ayarları ve arayüz dilini hatırlar.
+* **Run directly:**
+  ```bash
+  python3 davinci-resolve-media-converter.py
+  ```
+* **Build AppImage** (requires `just` and `appimagetool-x86_64.AppImage`):
+  ```bash
+  just
+  ```
