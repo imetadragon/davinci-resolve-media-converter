@@ -33,7 +33,7 @@ This lightweight AppImage relies on system packages instead of bundling heavy ru
 * **Stream Copy Mode:** Fast audio-only transcoding without re-encoding video.
 * **Batch Queue & Drag-and-Drop:** Drop individual files or entire folders directly into the window.
 * **Safe Overwrite & Cancel:** Prompts before overwriting existing outputs and cleans up incomplete files if stopped.
-* **Multi-Language & Persistent Settings:** Auto-detects system locale (EN, TR, DE, FR, ES; defaults to English) and remembers your last used preferences.
+* **Multi-Language & Persistent Settings:** Auto-detects system locale (EN, TR, DE, FR, ES, PT, IT, PL, RU, UK, ZH, JA, KO; defaults to English) and remembers your last used preferences.
 
 ## Usage & Packaging
 
