@@ -14,7 +14,7 @@ A lightweight GTK4/Adwaita GUI tool for converting media codecs unsupported by D
 
 This lightweight AppImage relies on system packages instead of bundling heavy runtimes:
 
-* **Ubuntu / Debian:**
+* **Ubuntu 26.04:**
   ```bash
   sudo apt install ffmpeg python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libfuse2t64
   ```
