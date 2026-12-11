@@ -16,15 +16,15 @@ This lightweight AppImage relies on system packages instead of bundling heavy ru
 
 * **Ubuntu / Debian:**
   ```bash
-  sudo apt install ffmpeg python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+  sudo apt install ffmpeg python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libfuse2t64
   ```
 * **Fedora:**
   ```bash
-  sudo dnf install ffmpeg python3-gobject gtk4 libadwaita
+  sudo dnf install ffmpeg python3-gobject gtk4 libadwaita fuse-libs
   ```
 * **Arch Linux:**
   ```bash
-  sudo pacman -S ffmpeg python-gobject gtk4 libadwaita
+  sudo pacman -S ffmpeg python-gobject gtk4 libadwaita fuse3
   ```
 
 ## Features
