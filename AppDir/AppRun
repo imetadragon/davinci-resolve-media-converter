@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HERE="$(dirname "$(readlink -f "${0}")")"
+
+export APPDIR="${HERE}"
+export PATH="${HERE}/usr/bin:${PATH}"
+export FFMPEG_BIN="${HERE}/usr/bin/ffmpeg"
+
+exec "${HERE}/usr/bin/davinci-converter" "$@"
