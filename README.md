@@ -2,35 +2,24 @@
 
 <img src="sample.png" alt="Screenshot" width="50%">
 
-A lightweight GTK4/Adwaita GUI tool for converting media codecs unsupported by DaVinci Resolve on Linux (such as AAC audio and H.264/H.265 video in the Free version).
+PyQt6 GUI for converting media codecs DaVinci Resolve on Linux struggles with (AAC audio, and H.264/H.265 in the Free version).
 
-## Quick Guide
+## Usage
 
-* **DaVinci Resolve Free:** Enable **Re-encode Video** and select **MPEG-4** (or **DNxHR LB/HQ**) with **PCM 24-bit** audio.
-* **DaVinci Resolve Studio:** Disable **Re-encode Video** (**Audio Only** mode) to copy the video stream untouched and convert AAC audio to **PCM** in seconds.
-* **Output Location:** Converted files are saved to an `./output/` subfolder inside each source file's directory.
+- Free: Enable Re-encode Video, pick MPEG-4 or DNxHR LB/HQ, keep PCM 24-bit.
+- Studio: Turn off Re-encode Video (audio-only stream copy) to convert AAC to PCM quickly.
+- Output: Saved under `./output/` next to each source file.
 
-## Dependencies
+## AppImage & Dependencies
 
-This lightweight AppImage relies on system packages instead of bundling heavy runtimes:
+The AppImage bundles Python, PyQt6, and `ffmpeg` (via `./vendor/ffmpeg`), so you don't need `python3-gi`, GTK4, or `libadwaita` installed. You still need FUSE to run it directly (or extract it with `--appimage-extract`):
 
-* **Ubuntu 26.04:**
-  ```bash
-  sudo apt install ffmpeg python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libfuse2t64
-  ```
-* **Fedora:**
-  ```bash
-  sudo dnf install ffmpeg python3-gobject gtk4 libadwaita fuse-libs
-  ```
-* **Arch Linux:**
-  ```bash
-  sudo pacman -S ffmpeg python-gobject gtk4 libadwaita fuse3
-  ```
+- Ubuntu 26.04: `sudo apt install libfuse2t64`
+- Fedora: `sudo dnf install fuse-libs`
+- Arch: `sudo pacman -S fuse3`
 
 ## Features
-
-* **Video & Audio Presets:** MPEG-4, DNxHR LB, DNxHR HQ, and uncompressed PCM (24-bit / 16-bit).
-* **Stream Copy Mode:** Fast audio-only transcoding without re-encoding video.
-* **Batch Queue & Drag-and-Drop:** Drop individual files or entire folders directly into the window.
-* **Safe Overwrite & Cancel:** Prompts before overwriting existing outputs and cleans up incomplete files if stopped.
-* **Multi-Language & Persistent Settings:** Auto-detects system locale (EN, TR, DE, FR, ES, PT, IT, PL, RU, UK, ZH, JA, KO; defaults to English) and remembers your last used preferences.
+- Presets: MPEG-4, DNxHR LB, DNxHR HQ, PCM 24-bit / 16-bit
+- Drag-and-drop files or folders into the queue
+- Overwrite prompt and partial-file cleanup on cancel
+- 13 UI languages (auto-detected, EN fallback) with saved preferences
