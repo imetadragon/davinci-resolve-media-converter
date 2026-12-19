@@ -1,8 +1,8 @@
-# DaVinci Resolve Media Converter (Linux)
+# <img src="AppDir/davinci-converter.svg" alt="Icon" width="48" align="absmiddle"> DaVinci Media Converter (Linux)
 
 <img src="sample.png" alt="Screenshot" width="50%">
 
-PyQt6 GUI for converting media codecs DaVinci Resolve on Linux struggles with (AAC audio, and H.264/H.265 in the Free version).
+A GUI app for converting media codecs DaVinci Resolve on Linux struggles with (AAC audio, and H.264/H.265 in the Free version).
 
 ## Usage
 
@@ -11,8 +11,6 @@ PyQt6 GUI for converting media codecs DaVinci Resolve on Linux struggles with (A
 - Output: Saved under `./output/` next to each source file.
 
 ## AppImage & Dependencies
-
-The AppImage bundles Python, PyQt6, and `ffmpeg` (via `./vendor/ffmpeg`), so you don't need `python3-gi`, GTK4, or `libadwaita` installed. You still need FUSE to run it directly (or extract it with `--appimage-extract`):
 
 - Ubuntu 26.04: `sudo apt install libfuse2t64`
 - Fedora: `sudo dnf install fuse-libs`
