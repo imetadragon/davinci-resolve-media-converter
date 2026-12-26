@@ -1,6 +1,10 @@
 # <img src="AppDir/media-converter-for-resolve.svg" alt="Icon" width="48" align="absmiddle"> Media Converter for Resolve (Linux)
 
-<video src="sample.mp4"></video>
+
+
+https://github.com/user-attachments/assets/47b35aea-d631-40f1-b452-4aab1cbc2ead
+
+
 
 A GUI app for converting media codecs DaVinci Resolve on Linux struggles with (AAC audio, and H.264/H.265 in the Free version).
 
