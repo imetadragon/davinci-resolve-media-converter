@@ -6,6 +6,7 @@ Media Converter for Resolve
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,18 +14,28 @@ import time
 
 from PyQt6.QtCore import (
     QLocale,
+    QMimeData,
+    QPointF,
     QStandardPaths,
+    QTimer,
     Qt,
     QThread,
+    QUrl,
     pyqtSignal,
 )
 from PyQt6.QtGui import (
     QAction,
     QActionGroup,
+    QDrag,
     QDragEnterEvent,
     QDropEvent,
+    QColor,
     QIcon,
+    QPainter,
     QPalette,
+    QPen,
+    QPixmap,
+    QPolygonF,
 )
 from PyQt6.QtWidgets import (
     QApplication,
@@ -35,6 +46,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QListWidget,
+    QLineEdit,
     QListWidgetItem,
     QMainWindow,
     QMenu,
@@ -100,14 +112,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' was not found on your system. Please install ffmpeg via your package manager.",
         "clear_running_warning": "Cannot clear the list while conversion is in progress.",
         "add_files_prompt": "Please add at least one media file first.",
-        "output_exists_msg": "output files already exist in ./output/ directories:\n\nDo you want to overwrite existing files?",
+        "output_exists_msg": "output files already exist:\n\nDo you want to overwrite existing files?",
         "output_exists_title": "Output Files Exist",
         "remove_tooltip": "Remove from list",
+        "drag_tooltip": "Drag to DaVinci Resolve",
         "overwrite_yes": "Overwrite",
         "overwrite_no": "Skip",
         "cancel": "Cancel",
         "ok": "OK",
         "more_files": "\n...and {count} more files.",
+        "output_group": "Output Folder",
+        "output_mode_default": "./output/ (Default)",
+        "output_mode_same": "Same folder (_converted)",
+        "output_mode_custom": "Custom folder...",
+        "output_browse": "Browse...",
+        "output_choose_title": "Select Output Folder",
+        "output_no_folder": "No folder selected",
     },
     "tr": {
         "window_title": "Resolve için Medya Dönüştürücü",
@@ -145,14 +165,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "Sistemde 'ffmpeg' bulunamadı. Lütfen paket yöneticinizle ffmpeg kurun.",
         "clear_running_warning": "İşlem devam ederken liste temizlenemez.",
         "add_files_prompt": "Lütfen önce en az bir medya dosyası ekleyin.",
-        "output_exists_msg": "adet çıktı dosyası ./output/ dizinlerinde zaten mevcut:\n\nVar olan dosyaların üzerine yazmak istiyor musunuz?",
+        "output_exists_msg": "adet çıktı dosyası zaten mevcut:\n\nVar olan dosyaların üzerine yazmak istiyor musunuz?",
         "output_exists_title": "Çıktı Dosyaları Mevcut",
         "remove_tooltip": "Listeden kaldır",
+        "drag_tooltip": "DaVinci Resolve'a sürükle",
         "overwrite_yes": "Üzerine Yaz",
         "overwrite_no": "Atla",
         "cancel": "İptal",
         "ok": "Tamam",
         "more_files": "\n...ve {count} dosya daha.",
+        "output_group": "Çıktı Klasörü",
+        "output_mode_default": "./output/ (Varsayılan)",
+        "output_mode_same": "Aynı klasör (_converted)",
+        "output_mode_custom": "Özel klasör...",
+        "output_browse": "Gözat...",
+        "output_choose_title": "Çıktı Klasörü Seçin",
+        "output_no_folder": "Klasör seçilmedi",
     },
     "de": {
         "window_title": "Medienkonverter für Resolve",
@@ -190,14 +218,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' wurde nicht gefunden. Bitte installieren Sie ffmpeg über Ihre Paketverwaltung.",
         "clear_running_warning": "Die Liste kann während der Konvertierung nicht geleert werden.",
         "add_files_prompt": "Bitte fügen Sie zuerst mindestens eine Mediendatei hinzu.",
-        "output_exists_msg": "Ausgabedateien existieren bereits in ./output/-Ordnern:\n\nVorhandene Dateien überschreiben?",
+        "output_exists_msg": "Ausgabedateien existieren bereits:\n\nVorhandene Dateien überschreiben?",
         "output_exists_title": "Ausgabedateien vorhanden",
         "remove_tooltip": "Aus Liste entfernen",
+        "drag_tooltip": "Zu DaVinci Resolve ziehen",
         "overwrite_yes": "Überschreiben",
         "overwrite_no": "Überspringen",
         "cancel": "Abbrechen",
         "ok": "OK",
         "more_files": "\n...und {count} weitere Dateien.",
+        "output_group": "Ausgabeordner",
+        "output_mode_default": "./output/ (Standard)",
+        "output_mode_same": "Gleicher Ordner (_converted)",
+        "output_mode_custom": "Benutzerdefinierter Ordner...",
+        "output_browse": "Durchsuchen...",
+        "output_choose_title": "Ausgabeordner auswählen",
+        "output_no_folder": "Kein Ordner ausgewählt",
     },
     "fr": {
         "window_title": "Convertisseur Média pour Resolve",
@@ -235,14 +271,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' est introuvable. Veuillez installer ffmpeg via votre gestionnaire de paquets.",
         "clear_running_warning": "Impossible de vider la liste pendant la conversion.",
         "add_files_prompt": "Veuillez d'abord ajouter au moins un fichier multimédia.",
-        "output_exists_msg": "fichiers de sortie existent déjà dans ./output/ :\n\nVoulez-vous écraser les fichiers existants ?",
+        "output_exists_msg": "fichiers de sortie existent déjà :\n\nVoulez-vous écraser les fichiers existants ?",
         "output_exists_title": "Fichiers de sortie existants",
         "remove_tooltip": "Retirer de la liste",
+        "drag_tooltip": "Glisser vers DaVinci Resolve",
         "overwrite_yes": "Écraser",
         "overwrite_no": "Ignorer",
         "cancel": "Annuler",
         "ok": "OK",
         "more_files": "\n...et {count} autres fichiers.",
+        "output_group": "Dossier de sortie",
+        "output_mode_default": "./output/ (Par défaut)",
+        "output_mode_same": "Même dossier (_converted)",
+        "output_mode_custom": "Dossier personnalisé...",
+        "output_browse": "Parcourir...",
+        "output_choose_title": "Sélectionner le dossier de sortie",
+        "output_no_folder": "Aucun dossier sélectionné",
     },
     "es": {
         "window_title": "Convertidor Multimedia para Resolve",
@@ -280,14 +324,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "No se encontró 'ffmpeg'. Instálalo con tu gestor de paquetes.",
         "clear_running_warning": "No se puede limpiar la lista mientras se convierte.",
         "add_files_prompt": "Agrega al menos un archivo multimedia primero.",
-        "output_exists_msg": "archivos de salida ya existen en ./output/:\n\n¿Deseas sobrescribir los archivos existentes?",
+        "output_exists_msg": "archivos de salida ya existen:\n\n¿Deseas sobrescribir los archivos existentes?",
         "output_exists_title": "Archivos de salida existentes",
         "remove_tooltip": "Quitar de la lista",
+        "drag_tooltip": "Arrastrar a DaVinci Resolve",
         "overwrite_yes": "Sobrescribir",
         "overwrite_no": "Omitir",
         "cancel": "Cancelar",
         "ok": "Aceptar",
         "more_files": "\n...y {count} archivos más.",
+        "output_group": "Carpeta de salida",
+        "output_mode_default": "./output/ (Predeterminada)",
+        "output_mode_same": "Misma carpeta (_converted)",
+        "output_mode_custom": "Carpeta personalizada...",
+        "output_browse": "Examinar...",
+        "output_choose_title": "Seleccionar carpeta de salida",
+        "output_no_folder": "No se ha seleccionado ninguna carpeta",
     },
     "pt": {
         "window_title": "Conversor de Mídia para Resolve",
@@ -325,14 +377,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' não foi encontrado no sistema. Instale-o pelo gerenciador de pacotes.",
         "clear_running_warning": "Não é possível limpar a lista durante a conversão.",
         "add_files_prompt": "Adicione pelo menos um arquivo de mídia primeiro.",
-        "output_exists_msg": "arquivos de saída já existem em ./output/:\n\nDeseja sobrescrever os arquivos existentes?",
+        "output_exists_msg": "arquivos de saída já existem:\n\nDeseja sobrescrever os arquivos existentes?",
         "output_exists_title": "Arquivos de Saída Existentes",
         "remove_tooltip": "Remover da lista",
+        "drag_tooltip": "Arrastar para DaVinci Resolve",
         "overwrite_yes": "Sobrescrever",
         "overwrite_no": "Pular",
         "cancel": "Cancelar",
         "ok": "OK",
         "more_files": "\n...e mais {count} arquivos.",
+        "output_group": "Pasta de Saída",
+        "output_mode_default": "./output/ (Padrão)",
+        "output_mode_same": "Mesma pasta (_converted)",
+        "output_mode_custom": "Pasta personalizada...",
+        "output_browse": "Procurar...",
+        "output_choose_title": "Selecionar Pasta de Saída",
+        "output_no_folder": "Nenhuma pasta selecionada",
     },
     "it": {
         "window_title": "Convertitore Media per Resolve",
@@ -370,14 +430,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' non trovato sul sistema. Installalo tramite il gestore pacchetti.",
         "clear_running_warning": "Impossibile svuotare l'elenco durante la conversione.",
         "add_files_prompt": "Aggiungi prima almeno un file multimediale.",
-        "output_exists_msg": "file di output esistono già in ./output/:\n\nVuoi sovrascrivere i file esistenti?",
+        "output_exists_msg": "file di output esistono già:\n\nVuoi sovrascrivere i file esistenti?",
         "output_exists_title": "File di output esistenti",
         "remove_tooltip": "Rimuovi dall'elenco",
+        "drag_tooltip": "Trascina in DaVinci Resolve",
         "overwrite_yes": "Sovrascrivi",
         "overwrite_no": "Salta",
         "cancel": "Annulla",
         "ok": "OK",
         "more_files": "\n...e altri {count} file.",
+        "output_group": "Cartella di output",
+        "output_mode_default": "./output/ (Predefinita)",
+        "output_mode_same": "Stessa cartella (_converted)",
+        "output_mode_custom": "Cartella personalizzata...",
+        "output_browse": "Sfoglia...",
+        "output_choose_title": "Seleziona cartella di output",
+        "output_no_folder": "Nessuna cartella selezionata",
     },
     "pl": {
         "window_title": "Konwerter Mediów dla Resolve",
@@ -415,14 +483,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "Nie znaleziono 'ffmpeg' w systemie. Zainstaluj ffmpeg za pomocą menedżera pakietów.",
         "clear_running_warning": "Nie można wyczyścić listy podczas trwania konwersji.",
         "add_files_prompt": "Najpierw dodaj co najmniej jeden plik multimedialny.",
-        "output_exists_msg": "plików wyjściowych już istnieje w katalogach ./output/:\n\nCzy chcesz nadpisać istniejące pliki?",
+        "output_exists_msg": "plików wyjściowych już istnieje:\n\nCzy chcesz nadpisać istniejące pliki?",
         "output_exists_title": "Pliki wyjściowe już istnieją",
         "remove_tooltip": "Usuń z listy",
+        "drag_tooltip": "Przeciągnij do DaVinci Resolve",
         "overwrite_yes": "Nadpisz",
         "overwrite_no": "Pomiń",
         "cancel": "Anuluj",
         "ok": "OK",
         "more_files": "\n...i jeszcze {count} plików.",
+        "output_group": "Folder wyjściowy",
+        "output_mode_default": "./output/ (Domyślny)",
+        "output_mode_same": "Ten sam folder (_converted)",
+        "output_mode_custom": "Własny folder...",
+        "output_browse": "Przeglądaj...",
+        "output_choose_title": "Wybierz folder wyjściowy",
+        "output_no_folder": "Nie wybrano folderu",
     },
     "ru": {
         "window_title": "Медиаконвертер для Resolve",
@@ -460,14 +536,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "Утилита 'ffmpeg' не найдена. Установите ffmpeg через менеджер пакетов.",
         "clear_running_warning": "Нельзя очистить список во время конвертации.",
         "add_files_prompt": "Сначала добавьте хотя бы один медиафайл.",
-        "output_exists_msg": "выходных файлов уже существуют в папках ./output/:\n\nПерезаписать существующие файлы?",
+        "output_exists_msg": "выходных файлов уже существуют:\n\nПерезаписать существующие файлы?",
         "output_exists_title": "Файлы уже существуют",
         "remove_tooltip": "Удалить из списка",
+        "drag_tooltip": "Перетащите в DaVinci Resolve",
         "overwrite_yes": "Перезаписать",
         "overwrite_no": "Пропустить",
         "cancel": "Отмена",
         "ok": "ОК",
         "more_files": "\n...и ещё {count} файлов.",
+        "output_group": "Папка вывода",
+        "output_mode_default": "./output/ (по умолчанию)",
+        "output_mode_same": "Та же папка (_converted)",
+        "output_mode_custom": "Своя папка...",
+        "output_browse": "Обзор...",
+        "output_choose_title": "Выберите папку вывода",
+        "output_no_folder": "Папка не выбрана",
     },
     "uk": {
         "window_title": "Медіаконвертер для Resolve",
@@ -505,14 +589,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "Утиліту 'ffmpeg' не знайдено. Встановіть ffmpeg через менеджер пакетів.",
         "clear_running_warning": "Неможливо очистити список під час конвертації.",
         "add_files_prompt": "Спочатку додайте принаймні один медіафайл.",
-        "output_exists_msg": "вихідних файлів уже існують у теках ./output/:\n\nПерезаписати наявні файли?",
+        "output_exists_msg": "вихідних файлів уже існують:\n\nПерезаписати наявні файли?",
         "output_exists_title": "Вихідні файли вже існують",
         "remove_tooltip": "Видалити зі списку",
+        "drag_tooltip": "Перетягніть у DaVinci Resolve",
         "overwrite_yes": "Перезаписати",
         "overwrite_no": "Пропустити",
         "cancel": "Скасувати",
         "ok": "Гаразд",
         "more_files": "\n...і ще {count} файлів.",
+        "output_group": "Тека виведення",
+        "output_mode_default": "./output/ (за замовчуванням)",
+        "output_mode_same": "Та сама тека (_converted)",
+        "output_mode_custom": "Власна тека...",
+        "output_browse": "Огляд...",
+        "output_choose_title": "Оберіть теку виведення",
+        "output_no_folder": "Теку не вибрано",
     },
     "zh": {
         "window_title": "Resolve 媒体转换器",
@@ -550,14 +642,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "系统中未找到 'ffmpeg'。请使用包管理器安装 ffmpeg。",
         "clear_running_warning": "转换进行中，无法清空列表。",
         "add_files_prompt": "请先添加至少一个媒体文件。",
-        "output_exists_msg": "个输出文件已存在于 ./output/ 目录中：\n\n是否覆盖现有文件？",
+        "output_exists_msg": "个输出文件已存在：\n\n是否覆盖现有文件？",
         "output_exists_title": "输出文件已存在",
         "remove_tooltip": "从列表中移除",
+        "drag_tooltip": "拖到 DaVinci Resolve",
         "overwrite_yes": "覆盖",
         "overwrite_no": "跳过",
         "cancel": "取消",
         "ok": "确定",
         "more_files": "\n...还有 {count} 个文件。",
+        "output_group": "输出文件夹",
+        "output_mode_default": "./output/（默认）",
+        "output_mode_same": "同一文件夹（_converted）",
+        "output_mode_custom": "自定义文件夹...",
+        "output_browse": "浏览...",
+        "output_choose_title": "选择输出文件夹",
+        "output_no_folder": "未选择文件夹",
     },
     "ja": {
         "window_title": "Resolve 用メディアコンバーター",
@@ -595,14 +695,22 @@ TRANSLATIONS = {
         "ffmpeg_missing": "'ffmpeg' が見つかりません。パッケージマネージャーから ffmpeg をインストールしてください。",
         "clear_running_warning": "変換中はリストをクリアできません。",
         "add_files_prompt": "最初に少なくとも1つのメディアファイルを追加してください。",
-        "output_exists_msg": "個の出力ファイルが ./output/ に既に存在します：\n\n既存のファイルを上書きしますか？",
+        "output_exists_msg": "個の出力ファイルが既に存在します：\n\n既存のファイルを上書きしますか？",
         "output_exists_title": "出力ファイルが既に存在します",
         "remove_tooltip": "リストから削除",
+        "drag_tooltip": "DaVinci Resolve にドラッグ",
         "overwrite_yes": "上書き",
         "overwrite_no": "スキップ",
         "cancel": "キャンセル",
         "ok": "OK",
         "more_files": "\n...他 {count} 件のファイル。",
+        "output_group": "出力フォルダ",
+        "output_mode_default": "./output/（デフォルト）",
+        "output_mode_same": "同じフォルダ（_converted）",
+        "output_mode_custom": "カスタムフォルダ...",
+        "output_browse": "参照...",
+        "output_choose_title": "出力フォルダを選択",
+        "output_no_folder": "フォルダが選択されていません",
     },
     "ko": {
         "window_title": "Resolve용 미디어 변환기",
@@ -640,18 +748,110 @@ TRANSLATIONS = {
         "ffmpeg_missing": "시스템에서 'ffmpeg'를 찾을 수 없습니다. 패키지 관리자로 ffmpeg를 설치하세요.",
         "clear_running_warning": "변환이 진행 중일 때는 목록을 지울 수 없습니다.",
         "add_files_prompt": "먼저 미디어 파일을 하나 이상 추가하세요.",
-        "output_exists_msg": "개의 출력 파일이 ./output/ 폴더에 이미 존재합니다:\n\n기존 파일을 덮어쓰시겠습니까?",
+        "output_exists_msg": "개의 출력 파일이 이미 존재합니다:\n\n기존 파일을 덮어쓰시겠습니까?",
         "output_exists_title": "출력 파일이 이미 존재함",
         "remove_tooltip": "목록에서 제거",
+        "drag_tooltip": "DaVinci Resolve로 드래그",
         "overwrite_yes": "덮어쓰기",
         "overwrite_no": "건너뛰기",
         "cancel": "취소",
         "ok": "확인",
         "more_files": "\n...외 {count}개 파일.",
+        "output_group": "출력 폴더",
+        "output_mode_default": "./output/ (기본값)",
+        "output_mode_same": "같은 폴더 (_converted)",
+        "output_mode_custom": "사용자 지정 폴더...",
+        "output_browse": "찾아보기...",
+        "output_choose_title": "출력 폴더 선택",
+        "output_no_folder": "선택된 폴더 없음",
     },
 }
 
 VALID_EXTS = (".mp4", ".mov", ".mkv")
+
+OUTPUT_MODES = [
+    ("output_mode_default", "default"),
+    ("output_mode_same", "same_suffix"),
+    ("output_mode_custom", "custom"),
+]
+OUTPUT_MODE_IDS = [mode for _, mode in OUTPUT_MODES]
+
+
+def compute_output_path(file_path: str, ext: str, mode: str, custom_dir: str = "") -> str:
+    folder, filename = os.path.split(file_path)
+    name, _ = os.path.splitext(filename)
+    if mode == "same_suffix":
+        return os.path.join(folder, f"{name}_converted{ext}")
+    if mode == "custom" and custom_dir:
+        return os.path.join(custom_dir, f"{name}{ext}")
+    return os.path.join(folder, "output", f"{name}{ext}")
+
+
+def ensure_check_icon(filename: str, color_hex: str) -> str:
+    """Draws a small check mark PNG into the config folder so Qt stylesheets can use it."""
+    path = os.path.join(os.path.dirname(get_config_path()), filename)
+    pixmap = QPixmap(14, 14)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    pen = QPen(QColor(color_hex))
+    pen.setWidthF(2.0)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    painter.drawPolyline(QPolygonF([QPointF(3, 7.5), QPointF(5.8, 10.2), QPointF(11, 3.8)]))
+    painter.end()
+    pixmap.save(path, "PNG")
+    return path.replace(os.sep, "/")
+
+
+def format_size(num_bytes):
+    if num_bytes is None:
+        return "—"
+    size = float(num_bytes)
+    for unit in ("B", "KB", "MB"):
+        if size < 1024:
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} GB"
+
+
+def file_size_or_none(path):
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return None
+
+
+def probe_codecs(path: str) -> tuple[str, str]:
+    """Returns (video_codec, audio_codec) of the SOURCE file, read from ffmpeg's stream info."""
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        return "?", "?"
+    try:
+        result = subprocess.run(
+            [ffmpeg, "-hide_banner", "-i", path],
+            capture_output=True, text=True, timeout=20,
+        )
+        info = result.stderr or ""
+    except Exception:
+        return "?", "?"
+    video = audio = "—"
+    pattern = re.compile(r"Stream #\d+:\d+[^:\n]*: (Video|Audio): ([A-Za-z0-9_]+)")
+    for kind, codec in pattern.findall(info):
+        if kind == "Video" and video == "—":
+            video = codec
+        elif kind == "Audio" and audio == "—":
+            audio = codec
+    return video, audio
+
+
+def display_folder(path):
+    folder = os.path.dirname(path)
+    home = os.path.expanduser("~")
+    if folder == home or folder.startswith(home + os.sep):
+        folder = "~" + folder[len(home):]
+    return folder
 
 
 def find_ffmpeg() -> str | None:
@@ -718,7 +918,7 @@ def detect_system_language() -> str:
 
 
 class ConversionWorker(QThread):
-    progress = pyqtSignal(int, str, str)
+    progress = pyqtSignal(int, str, str, str)  # idx, file_path, status, output_path
     finished_all = pyqtSignal()
 
     def __init__(
@@ -730,8 +930,12 @@ class ConversionWorker(QThread):
         audio_codec="pcm_24",
         overwrite=False,
         lang="en",
+        output_mode="default",
+        custom_dir="",
     ):
         super().__init__()
+        self.output_mode = output_mode
+        self.custom_dir = custom_dir
         self.file_queue = file_queue
         self.ffmpeg_bin = ffmpeg_bin
         self.convert_video = convert_video
@@ -756,20 +960,20 @@ class ConversionWorker(QThread):
             if self._cancelled:
                 break
 
-            folder, filename = os.path.split(file_path)
-            name, _ = os.path.splitext(filename)
-
-            output_dir = os.path.join(folder, "output")
-            os.makedirs(output_dir, exist_ok=True)
-
             ext = ".mp4" if self.video_codec == "mpeg4" else ".mov"
-            output_path = os.path.join(output_dir, f"{name}{ext}")
+            output_path = compute_output_path(file_path, ext, self.output_mode, self.custom_dir)
 
-            if os.path.exists(output_path) and os.path.getsize(output_path) > 0 and not self.overwrite:
-                self.progress.emit(idx, file_path, self.t["skipped"])
+            try:
+                os.makedirs(os.path.dirname(output_path), exist_ok=True)
+            except OSError as e:
+                self.progress.emit(idx, file_path, f"{self.t['error_prefix']}{str(e)[:40]}", "")
                 continue
 
-            self.progress.emit(idx, file_path, self.t["converting"])
+            if os.path.exists(output_path) and os.path.getsize(output_path) > 0 and not self.overwrite:
+                self.progress.emit(idx, file_path, self.t["skipped"], output_path)
+                continue
+
+            self.progress.emit(idx, file_path, self.t["converting"], "")
 
             cmd = [self.ffmpeg_bin, "-y", "-i", file_path]
             audio_args = ["-c:a", "pcm_s16le" if self.audio_codec == "pcm_16" else "pcm_s24le"]
@@ -810,13 +1014,13 @@ class ConversionWorker(QThread):
                                 os.remove(output_path)
                             except Exception:
                                 pass
-                        self.progress.emit(idx, file_path, self.t["cancelled"])
+                        self.progress.emit(idx, file_path, self.t["cancelled"], "")
                         self.finished_all.emit()
                         return
                     time.sleep(0.1)
 
                 if self.process.returncode == 0 and os.path.exists(output_path) and os.path.getsize(output_path) > 0:
-                    self.progress.emit(idx, file_path, self.t["completed"])
+                    self.progress.emit(idx, file_path, self.t["completed"], output_path)
                 else:
                     if os.path.exists(output_path):
                         try:
@@ -825,14 +1029,14 @@ class ConversionWorker(QThread):
                             pass
                     _, stderr_data = self.process.communicate()
                     err_msg = stderr_data.splitlines()[-1] if stderr_data else self.t["error_ffmpeg"]
-                    self.progress.emit(idx, file_path, f"{self.t['error_prefix']}{err_msg[:40]}")
+                    self.progress.emit(idx, file_path, f"{self.t['error_prefix']}{err_msg[:40]}", "")
             except Exception as e:
                 if os.path.exists(output_path):
                     try:
                         os.remove(output_path)
                     except Exception:
                         pass
-                self.progress.emit(idx, file_path, f"{self.t['error_prefix']}{str(e)[:40]}")
+                self.progress.emit(idx, file_path, f"{self.t['error_prefix']}{str(e)[:40]}", "")
             finally:
                 self.process = None
 
@@ -876,7 +1080,7 @@ class DropCard(QFrame):
         super().mousePressEvent(event)
 
     def dragEnterEvent(self, event: QDragEnterEvent):
-        if self.isEnabled() and event.mimeData().hasUrls():
+        if self.isEnabled() and event.source() is None and event.mimeData().hasUrls():
             event.acceptProposedAction()
             self.setProperty("dragActive", True)
             self.style().unpolish(self)
@@ -891,6 +1095,10 @@ class DropCard(QFrame):
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event: QDropEvent):
+        if event.source() is not None:
+            # Drag started inside this app (e.g. a converted file from the queue): never re-add it.
+            event.ignore()
+            return
         self.setProperty("dragActive", False)
         self.style().unpolish(self)
         self.style().polish(self)
@@ -916,56 +1124,147 @@ class DropCard(QFrame):
 class FileRowWidget(QWidget):
     remove_requested = pyqtSignal(str)
 
-    def __init__(self, file_path: str, lang: str, parent=None):
+    def __init__(self, file_path: str, lang: str, details: str, parent=None):
         super().__init__(parent)
         self.file_path = file_path
+        self.details_full = details
         self.t = TRANSLATIONS.get(lang, TRANSLATIONS["en"])
-        self.current_status = self.t["waiting"]
-        self.is_initial_waiting = True
+        self.colors = {"muted": "#888888", "ok": "#22c55e", "run": "#3D7AD6", "err": "#C93B3B"}
+        self.state = "waiting"
+        self.error_detail = ""
+        self.output_path: str | None = None
+        self.drag_start_pos = None
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(14, 10, 10, 10)
         layout.setSpacing(12)
 
         text_col = QVBoxLayout()
-        text_col.setSpacing(2)
+        text_col.setSpacing(3)
 
-        self.title_label = QLabel(os.path.basename(file_path))
+        self.title_label = QLabel()
         self.title_label.setObjectName("rowTitle")
-        self.title_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self.title_label.setToolTip(file_path)
+        self.title_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
 
-        self.status_label = QLabel(f"⏳ {self.current_status}")
-        self.status_label.setObjectName("rowStatus")
+        self.details_label = QLabel()
+        self.details_label.setObjectName("rowDetails")
+        self.details_label.setToolTip(details)
+        self.details_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
 
         text_col.addWidget(self.title_label)
-        text_col.addWidget(self.status_label)
+        text_col.addWidget(self.details_label)
+
+        self.status_label = QLabel()
+        self.status_label.setObjectName("rowStatus")
+        self.status_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         self.remove_btn = QToolButton()
         self.remove_btn.setText("✕")
         self.remove_btn.setObjectName("rowRemoveBtn")
         self.remove_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.remove_btn.setToolTip(self.t["remove_tooltip"])
-        self.remove_btn.clicked.connect(lambda: self.remove_requested.emit(self.file_path))
+        # Deferred so the button is not deleted while its own click handler is running.
+        self.remove_btn.clicked.connect(
+            lambda: QTimer.singleShot(0, lambda: self.remove_requested.emit(self.file_path))
+        )
 
         layout.addLayout(text_col, 1)
+        layout.addWidget(self.status_label)
         layout.addWidget(self.remove_btn)
 
-    def set_status(self, status_text: str):
-        self.is_initial_waiting = False
-        self.current_status = status_text
-        self.status_label.setText(status_text)
+        self._refresh_elide()
+        self._render_status()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._refresh_elide()
+
+    def _refresh_elide(self):
+        width = max(60, self.details_label.width())
+        self.details_label.setText(
+            self.details_label.fontMetrics().elidedText(self.details_full, Qt.TextElideMode.ElideMiddle, width)
+        )
+        title = os.path.basename(self.file_path)
+        self.title_label.setText(
+            self.title_label.fontMetrics().elidedText(title, Qt.TextElideMode.ElideMiddle, max(60, self.title_label.width()))
+        )
+
+    def _render_status(self):
+        if self.state == "waiting":
+            text = f"⏳ {self.t['waiting']}"
+        elif self.state == "error":
+            text = f"{self.t['error_prefix']}{self.error_detail}"
+        else:
+            text = self.t[self.state]
+        color = {
+            "converting": self.colors["run"],
+            "completed": self.colors["ok"],
+            "error": self.colors["err"],
+        }.get(self.state, self.colors["muted"])
+        self.status_label.setText(text)
+        self.status_label.setStyleSheet(f"color: {color};")
+
+    def set_status(self, state: str, detail: str = ""):
+        self.state = state
+        self.error_detail = detail
+        self._render_status()
+
+    def set_output_path(self, path: str | None):
+        self.output_path = path
+        if path and os.path.exists(path):
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+            self.setToolTip(self.t.get("drag_tooltip", ""))
+        else:
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            self.setToolTip("")
 
     def set_remove_enabled(self, enabled: bool):
         self.remove_btn.setEnabled(enabled)
 
+    def apply_theme(self, colors: dict):
+        self.colors = colors
+        self._render_status()
+
     def update_language(self, lang: str):
         self.t = TRANSLATIONS.get(lang, TRANSLATIONS["en"])
         self.remove_btn.setToolTip(self.t["remove_tooltip"])
-        if self.is_initial_waiting:
-            self.current_status = self.t["waiting"]
-            self.status_label.setText(f"⏳ {self.current_status}")
-        else:
-            self.status_label.setText(self.current_status)
+        if self.output_path and os.path.exists(self.output_path):
+            self.setToolTip(self.t.get("drag_tooltip", ""))
+        self._render_status()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_start_pos = event.pos()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if not (event.buttons() & Qt.MouseButton.LeftButton):
+            return
+        if self.drag_start_pos is None:
+            return
+        if not self.output_path or not os.path.exists(self.output_path):
+            return
+        if (event.pos() - self.drag_start_pos).manhattanLength() < QApplication.startDragDistance():
+            return
+
+        drag = QDrag(self)
+        mime = QMimeData()
+        mime.setUrls([QUrl.fromLocalFile(self.output_path)])
+        drag.setMimeData(mime)
+        try:
+            pixmap = self.grab()
+            drag.setPixmap(pixmap.scaledToWidth(220, Qt.TransformationMode.SmoothTransformation))
+            drag.setHotSpot(event.pos())
+        except Exception:
+            pass
+
+        drag.exec(Qt.DropAction.CopyAction)
+        self.drag_start_pos = None
+
+    def mouseReleaseEvent(self, event):
+        self.drag_start_pos = None
+        super().mouseReleaseEvent(event)
 
 
 class MainWindow(QMainWindow):
@@ -984,9 +1283,14 @@ class MainWindow(QMainWindow):
 
         self.files_list: list[str] = []
         self.row_map: dict[str, tuple[QListWidgetItem, FileRowWidget]] = {}
+        self.colors: dict[str, str] = {}
         self.lang_actions: dict[str, QAction] = {}
         self.worker: ConversionWorker | None = None
         self.is_running = False
+
+        saved_output_mode = self.settings_data.get("output_mode", "default")
+        self.output_mode = saved_output_mode if saved_output_mode in OUTPUT_MODE_IDS else "default"
+        self.output_custom_dir = str(self.settings_data.get("output_custom_dir") or "")
 
         self.video_codecs = [
             ("codec_mpeg4", "mpeg4"),
@@ -999,8 +1303,8 @@ class MainWindow(QMainWindow):
         ]
 
         self.setWindowTitle(self.t["window_title"])
-        self.resize(660, 700)
-        self.setMinimumSize(540, 560)
+        self.resize(540, 756)
+        self.setMinimumSize(540, 756)
         self.setAcceptDrops(True)
 
         self._build_ui()
@@ -1030,6 +1334,8 @@ class MainWindow(QMainWindow):
             "convert_video": self.video_checkbox.isChecked(),
             "video_codec": self.video_codecs[v_idx][1] if 0 <= v_idx < len(self.video_codecs) else "mpeg4",
             "audio_codec": self.audio_codecs[a_idx][1] if 0 <= a_idx < len(self.audio_codecs) else "pcm_24",
+            "output_mode": self.output_mode,
+            "output_custom_dir": self.output_custom_dir,
         }
         try:
             with open(get_config_path(), "w", encoding="utf-8") as f:
@@ -1155,6 +1461,36 @@ class MainWindow(QMainWindow):
         audio_row.addWidget(self.audio_codec_combo)
         settings_layout.addLayout(audio_row)
 
+        sep2 = QFrame()
+        sep2.setFrameShape(QFrame.Shape.HLine)
+        sep2.setObjectName("cardSeparator")
+        settings_layout.addWidget(sep2)
+
+        output_row = QHBoxLayout()
+        output_row.setSpacing(12)
+        self.output_label = QLabel()
+        self.output_mode_combo = QComboBox()
+        self.output_mode_combo.setMinimumWidth(205)
+        self.output_mode_combo.currentIndexChanged.connect(self._on_output_mode_changed)
+        output_row.addWidget(self.output_label, 1)
+        output_row.addWidget(self.output_mode_combo)
+        settings_layout.addLayout(output_row)
+
+        self.output_custom_widget = QWidget()
+        custom_row = QHBoxLayout(self.output_custom_widget)
+        custom_row.setContentsMargins(0, 0, 0, 0)
+        custom_row.setSpacing(8)
+        self.output_path_edit = QLineEdit()
+        self.output_path_edit.setReadOnly(True)
+        self.browse_btn = QPushButton()
+        self.browse_btn.setObjectName("secondaryBtn")
+        self.browse_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.browse_btn.clicked.connect(self._on_browse_output_dir)
+        custom_row.addWidget(self.output_path_edit, 1)
+        custom_row.addWidget(self.browse_btn)
+        self.output_custom_widget.setVisible(False)
+        settings_layout.addWidget(self.output_custom_widget)
+
         content.addWidget(settings_card)
 
         queue_header = QHBoxLayout()
@@ -1162,7 +1498,7 @@ class MainWindow(QMainWindow):
         self.queue_title_lbl.setObjectName("sectionHeading")
 
         self.clear_btn = QPushButton()
-        self.clear_btn.setObjectName("flatBtn")
+        self.clear_btn.setObjectName("secondaryBtn")
         self.clear_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.clear_btn.clicked.connect(self._on_clear_list)
 
@@ -1265,12 +1601,26 @@ class MainWindow(QMainWindow):
             self.t["theme_tooltip_dark"] if self.is_dark_theme else self.t["theme_tooltip_light"]
         )
 
+        self.colors = {
+            "fg": fg,
+            "muted": muted,
+            "ok": "#4ADE80" if self.is_dark_theme else "#15803D",
+            "run": "#60A5FA" if self.is_dark_theme else "#2458A6",
+            "err": "#F87171" if self.is_dark_theme else "#B91C1C",
+        }
+
+        check_white = ensure_check_icon("check_white.png", "#FFFFFF")
+        check_accent = ensure_check_icon("check_accent.png", accent)
+
         self.setStyleSheet(
             f"""
             QWidget#centralRoot {{
                 background-color: {bg};
                 color: {fg};
                 font-size: 13px;
+            }}
+            QLabel {{
+                color: {fg};
             }}
             QFrame#headerBar {{
                 background-color: {header_bg};
@@ -1361,6 +1711,30 @@ class MainWindow(QMainWindow):
                 color: {fg};
                 spacing: 8px;
             }}
+            QCheckBox::indicator {{
+                width: 16px;
+                height: 16px;
+                border: 1px solid {muted};
+                border-radius: 4px;
+                background-color: {bg};
+            }}
+            QCheckBox::indicator:hover {{
+                border-color: {accent};
+            }}
+            QCheckBox::indicator:checked {{
+                background-color: {accent};
+                border-color: {accent_hover};
+                image: url({check_white});
+            }}
+            QCheckBox::indicator:disabled {{
+                border-color: {card_border};
+                background-color: {card_bg};
+            }}
+            QCheckBox::indicator:checked:disabled {{
+                background-color: {muted};
+                border-color: {muted};
+                image: url({check_white});
+            }}
             QComboBox {{
                 background-color: {bg};
                 color: {fg};
@@ -1372,6 +1746,16 @@ class MainWindow(QMainWindow):
                 border-color: {accent};
             }}
             QComboBox:disabled {{
+                color: {muted};
+            }}
+            QLineEdit {{
+                background-color: {bg};
+                color: {fg};
+                border: 1px solid {card_border};
+                border-radius: 6px;
+                padding: 5px 8px;
+            }}
+            QLineEdit:disabled {{
                 color: {muted};
             }}
             QListWidget#queueList {{
@@ -1390,6 +1774,10 @@ class MainWindow(QMainWindow):
                 font-size: 13px;
                 color: {fg};
             }}
+            QLabel#rowDetails {{
+                font-size: 11.5px;
+                color: {muted};
+            }}
             QToolButton#rowRemoveBtn {{
                 background: transparent;
                 border: none;
@@ -1403,16 +1791,22 @@ class MainWindow(QMainWindow):
                 background-color: {hover};
                 color: {danger_hover};
             }}
-            QPushButton#flatBtn {{
-                background: transparent;
-                border: 1px solid transparent;
+            QPushButton#secondaryBtn {{
+                background-color: {drop_bg};
+                color: {fg};
+                border: 1px solid {card_border};
                 border-radius: 6px;
-                padding: 5px 10px;
+                padding: 5px 12px;
                 font-weight: 600;
+            }}
+            QPushButton#secondaryBtn:hover {{
+                background-color: {drop_hover_bg};
+                border-color: {accent};
                 color: {accent_hover};
             }}
-            QPushButton#flatBtn:hover {{
-                background-color: {drop_hover_bg};
+            QPushButton#secondaryBtn:disabled {{
+                background-color: {card_bg};
+                color: {muted};
                 border-color: {card_border};
             }}
             QProgressBar {{
@@ -1478,11 +1872,19 @@ class MainWindow(QMainWindow):
                 background-color: {drop_hover_bg};
                 color: {accent_hover};
             }}
+            QMenu#langMenu::indicator {{
+                width: 14px;
+                height: 14px;
+            }}
+            QMenu#langMenu::indicator:checked {{
+                image: url({check_accent});
+            }}
             """
         )
+        self._restyle_queue()
 
     def dragEnterEvent(self, event: QDragEnterEvent):
-        if not self.is_running and event.mimeData().hasUrls():
+        if not self.is_running and event.source() is None and event.mimeData().hasUrls():
             event.acceptProposedAction()
         else:
             event.ignore()
@@ -1503,6 +1905,7 @@ class MainWindow(QMainWindow):
         self.video_codec_combo.setCurrentIndex(v_idx)
         self.audio_codec_combo.setCurrentIndex(a_idx)
         self._update_mode_ui(convert_video)
+        self._update_output_custom_row()
 
     def _populate_combos(self):
         v_idx = max(0, self.video_codec_combo.currentIndex())
@@ -1523,6 +1926,13 @@ class MainWindow(QMainWindow):
 
         self.video_codec_combo.blockSignals(False)
         self.audio_codec_combo.blockSignals(False)
+
+        self.output_mode_combo.blockSignals(True)
+        self.output_mode_combo.clear()
+        for key, _ in OUTPUT_MODES:
+            self.output_mode_combo.addItem(self.t[key])
+        self.output_mode_combo.setCurrentIndex(OUTPUT_MODE_IDS.index(self.output_mode))
+        self.output_mode_combo.blockSignals(False)
 
     def _refresh_language_checks(self):
         for code, action in self.lang_actions.items():
@@ -1549,6 +1959,70 @@ class MainWindow(QMainWindow):
             self.queue_title_lbl.setText(self.t["queue_title"])
             self.empty_label.setVisible(True)
             self.list_widget.setVisible(False)
+
+    def _state_from_status(self, status: str) -> tuple[str, str]:
+        for key in ("converting", "completed", "skipped", "cancelled"):
+            if status == self.t[key]:
+                return key, ""
+        prefix = self.t["error_prefix"]
+        if status.startswith(prefix):
+            return "error", status[len(prefix):]
+        return "waiting", ""
+
+    def _restyle_queue(self):
+        for _item, row_widget in self.row_map.values():
+            row_widget.apply_theme(self.colors)
+
+    def _retranslate_queue(self):
+        for _item, row_widget in self.row_map.values():
+            row_widget.update_language(self.lang)
+        self._update_queue_count()
+
+    def _set_queue_locked(self, locked: bool):
+        for _item, row_widget in self.row_map.values():
+            row_widget.set_remove_enabled(not locked)
+
+    def _clear_output_refs(self):
+        for _item, row_widget in self.row_map.values():
+            row_widget.set_output_path(None)
+
+    def _output_mode_index(self) -> int:
+        return OUTPUT_MODE_IDS.index(self.output_mode)
+
+    def _update_output_custom_row(self):
+        self.output_custom_widget.setVisible(self.output_mode == "custom")
+        self.output_path_edit.setText(self.output_custom_dir)
+        self.output_path_edit.setPlaceholderText(self.t["output_no_folder"])
+
+    def _choose_output_dir(self) -> bool:
+        start = self.output_custom_dir or os.path.expanduser("~")
+        path = QFileDialog.getExistingDirectory(self, self.t["output_choose_title"], start)
+        if not path:
+            return False
+        self.output_custom_dir = path
+        return True
+
+    def _on_output_mode_changed(self, index: int):
+        if not (0 <= index < len(OUTPUT_MODES)):
+            return
+        new_mode = OUTPUT_MODES[index][1]
+        if new_mode == "custom" and not self.output_custom_dir:
+            if not self._choose_output_dir():
+                # User cancelled the folder picker: go back to the previous mode.
+                self.output_mode_combo.blockSignals(True)
+                self.output_mode_combo.setCurrentIndex(self._output_mode_index())
+                self.output_mode_combo.blockSignals(False)
+                return
+        self.output_mode = new_mode
+        self._update_output_custom_row()
+        self._save_settings()
+
+    def _on_browse_output_dir(self):
+        if self.is_running:
+            return
+        if self._choose_output_dir():
+            self._update_output_custom_row()
+            self._save_settings()
 
     def _on_video_toggled(self, checked: bool):
         self._update_mode_ui(checked)
@@ -1586,12 +2060,14 @@ class MainWindow(QMainWindow):
         self.empty_label.setText(self.t["empty_queue"])
         self.convert_btn.setText(self.t["convert_btn"])
         self.stop_btn.setText(self.t["stop_btn"])
+        self.output_label.setText(self.t["output_group"])
+        self.browse_btn.setText(self.t["output_browse"])
 
         self._populate_combos()
+        self._update_output_custom_row()
         self._update_mode_ui(self.video_checkbox.isChecked())
         self._update_queue_count()
-        for _item, row_widget in self.row_map.values():
-            row_widget.update_language(self.lang)
+        self._retranslate_queue()
 
     def _on_open_file_dialog(self):
         if self.is_running:
@@ -1605,19 +2081,26 @@ class MainWindow(QMainWindow):
         if paths:
             self._add_files(paths)
 
+    def _file_details(self, path: str) -> str:
+        video_codec, audio_codec = probe_codecs(path)
+        size = format_size(file_size_or_none(path))
+        return f"{display_folder(path)}  •  {size}  •  {video_codec}  •  {audio_codec}"
+
     def _add_files(self, paths: list[str]):
         added = False
         for path in paths:
-            if path not in self.files_list and os.path.isfile(path):
-                self.files_list.append(path)
-                item = QListWidgetItem(self.list_widget)
-                row_widget = FileRowWidget(path, self.lang)
-                row_widget.remove_requested.connect(self._remove_file)
-                item.setSizeHint(row_widget.sizeHint())
-                self.list_widget.addItem(item)
-                self.list_widget.setItemWidget(item, row_widget)
-                self.row_map[path] = (item, row_widget)
-                added = True
+            if path in self.row_map or not os.path.isfile(path):
+                continue
+            self.files_list.append(path)
+            item = QListWidgetItem(self.list_widget)
+            row_widget = FileRowWidget(path, self.lang, self._file_details(path))
+            row_widget.remove_requested.connect(self._remove_file)
+            row_widget.apply_theme(self.colors)
+            item.setSizeHint(row_widget.sizeHint())
+            self.list_widget.addItem(item)
+            self.list_widget.setItemWidget(item, row_widget)
+            self.row_map[path] = (item, row_widget)
+            added = True
         if added:
             self._update_queue_count()
 
@@ -1664,11 +2147,9 @@ class MainWindow(QMainWindow):
 
         existing_files = []
         for path in self.files_list:
-            folder, filename = os.path.split(path)
-            name, _ = os.path.splitext(filename)
-            out_p = os.path.join(folder, "output", f"{name}{ext}")
+            out_p = compute_output_path(path, ext, self.output_mode, self.output_custom_dir)
             if os.path.exists(out_p) and os.path.getsize(out_p) > 0:
-                existing_files.append(f"./output/{name}{ext}")
+                existing_files.append(out_p)
 
         overwrite = False
         if existing_files:
@@ -1694,8 +2175,8 @@ class MainWindow(QMainWindow):
 
     def _launch_worker(self, ffmpeg_bin, convert_video, video_codec, audio_codec, overwrite):
         self.is_running = True
-        for _item, row_widget in self.row_map.values():
-            row_widget.set_remove_enabled(False)
+        self._set_queue_locked(True)
+        self._clear_output_refs()
 
         self.convert_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
@@ -1706,6 +2187,8 @@ class MainWindow(QMainWindow):
         self.video_checkbox.setEnabled(False)
         self.video_codec_combo.setEnabled(False)
         self.audio_codec_combo.setEnabled(False)
+        self.output_mode_combo.setEnabled(False)
+        self.browse_btn.setEnabled(False)
         self.progress_bar.setValue(0)
 
         self.worker = ConversionWorker(
@@ -1716,6 +2199,8 @@ class MainWindow(QMainWindow):
             audio_codec=audio_codec,
             overwrite=overwrite,
             lang=self.lang,
+            output_mode=self.output_mode,
+            custom_dir=self.output_custom_dir,
         )
         self.worker.progress.connect(self._on_worker_progress)
         self.worker.finished_all.connect(self._on_worker_finished)
@@ -1726,11 +2211,14 @@ class MainWindow(QMainWindow):
             self.stop_btn.setEnabled(False)
             self.worker.cancel()
 
-    def _on_worker_progress(self, idx: int, file_path: str, status: str):
+    def _on_worker_progress(self, idx: int, file_path: str, status: str, output_path: str):
         entry = self.row_map.get(file_path)
         if entry is not None:
             item, row_widget = entry
-            row_widget.set_status(status)
+            state, detail = self._state_from_status(status)
+            row_widget.set_status(state, detail)
+            if output_path:
+                row_widget.set_output_path(output_path)
             self.list_widget.scrollToItem(item)
 
         total = max(1, len(self.files_list))
@@ -1741,8 +2229,7 @@ class MainWindow(QMainWindow):
         self.is_running = False
         self.worker = None
 
-        for _item, row_widget in self.row_map.values():
-            row_widget.set_remove_enabled(True)
+        self._set_queue_locked(False)
 
         self.convert_btn.setEnabled(True)
         self.stop_btn.setEnabled(False)
@@ -1752,6 +2239,8 @@ class MainWindow(QMainWindow):
         self.drop_card.setEnabled(True)
         self.video_checkbox.setEnabled(True)
         self.audio_codec_combo.setEnabled(True)
+        self.output_mode_combo.setEnabled(True)
+        self.browse_btn.setEnabled(True)
         self._update_mode_ui(self.video_checkbox.isChecked())
 
 
