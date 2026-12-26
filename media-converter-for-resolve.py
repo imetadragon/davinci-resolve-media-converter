@@ -21,7 +21,6 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import (
     QAction,
     QActionGroup,
-    QColor,
     QDragEnterEvent,
     QDropEvent,
     QIcon,
@@ -71,13 +70,12 @@ TRANSLATIONS = {
         "drop_subtitle": "or click to browse (.mp4, .mov, .mkv)",
         "select_files": "Select Video Files",
         "mode_video": "Video + Audio Re-encoded",
-        "mode_audio": "Audio Only (Stream Copy)",
+        "mode_audio": "Audio Only",
         "clear_list": "Clear List",
         "queue_title": "Conversion Queue",
         "empty_queue": "No files added yet",
         "settings_group": "Encoding Settings",
         "video_checkbox": "Re-encode Video",
-        "video_subtitle": "Re-encodes the video stream to the selected format",
         "video_codec_label": "Video Format",
         "audio_codec_label": "Audio Format",
         "codec_mpeg4": "MPEG-4 (Default)",
@@ -88,6 +86,8 @@ TRANSLATIONS = {
         "convert_btn": "Start Conversion",
         "stop_btn": "Stop",
         "lang_tooltip": "Select Language",
+        "theme_tooltip_dark": "Switch to Light Theme",
+        "theme_tooltip_light": "Switch to Dark Theme",
         "waiting": "Waiting",
         "converting": "Converting...",
         "completed": "Completed ✅",
@@ -115,13 +115,12 @@ TRANSLATIONS = {
         "drop_subtitle": "veya dosya seçmek için tıklayın (.mp4, .mov, .mkv)",
         "select_files": "Video Dosyaları Seç",
         "mode_video": "Video + Ses Kodlanıyor",
-        "mode_audio": "Sadece Ses (Video Kopyalanır)",
+        "mode_audio": "Sadece Ses",
         "clear_list": "Listeyi Temizle",
         "queue_title": "Dönüştürme Kuyruğu",
         "empty_queue": "Henüz dosya eklenmedi",
         "settings_group": "Kodlama Ayarları",
         "video_checkbox": "Videoyu da Yeniden Kodla",
-        "video_subtitle": "Seçili formata göre video akışını yeniden kodlar",
         "video_codec_label": "Video Formatı",
         "audio_codec_label": "Ses Formatı",
         "codec_mpeg4": "MPEG-4 (Varsayılan)",
@@ -132,6 +131,8 @@ TRANSLATIONS = {
         "convert_btn": "Dönüştürmeyi Başlat",
         "stop_btn": "Durdur",
         "lang_tooltip": "Dil Seçin",
+        "theme_tooltip_dark": "Açık Temaya Geç",
+        "theme_tooltip_light": "Koyu Temaya Geç",
         "waiting": "Bekliyor",
         "converting": "Dönüştürülüyor...",
         "completed": "Tamamlandı ✅",
@@ -159,13 +160,12 @@ TRANSLATIONS = {
         "drop_subtitle": "oder zum Auswählen klicken (.mp4, .mov, .mkv)",
         "select_files": "Videodateien auswählen",
         "mode_video": "Video + Audio neu kodiert",
-        "mode_audio": "Nur Audio (Stream-Kopie)",
+        "mode_audio": "Nur Audio",
         "clear_list": "Liste leeren",
         "queue_title": "Warteschlange",
         "empty_queue": "Noch keine Dateien hinzugefügt",
         "settings_group": "Kodierungseinstellungen",
         "video_checkbox": "Video ebenfalls neu kodieren",
-        "video_subtitle": "Kodiert den Videostream ins gewählte Format",
         "video_codec_label": "Videoformat",
         "audio_codec_label": "Audioformat",
         "codec_mpeg4": "MPEG-4 (Standard)",
@@ -176,6 +176,8 @@ TRANSLATIONS = {
         "convert_btn": "Konvertierung starten",
         "stop_btn": "Stoppen",
         "lang_tooltip": "Sprache wählen",
+        "theme_tooltip_dark": "Zum hellen Design wechseln",
+        "theme_tooltip_light": "Zum dunklen Design wechseln",
         "waiting": "Wartend",
         "converting": "Konvertiere...",
         "completed": "Abgeschlossen ✅",
@@ -203,13 +205,12 @@ TRANSLATIONS = {
         "drop_subtitle": "ou cliquez pour parcourir (.mp4, .mov, .mkv)",
         "select_files": "Sélectionner des vidéos",
         "mode_video": "Vidéo + Audio réencodés",
-        "mode_audio": "Audio uniquement (Copie flux)",
+        "mode_audio": "Audio uniquement",
         "clear_list": "Vider la liste",
         "queue_title": "File de conversion",
         "empty_queue": "Aucun fichier ajouté",
         "settings_group": "Paramètres d'encodage",
         "video_checkbox": "Réencoder la vidéo",
-        "video_subtitle": "Réencode le flux vidéo au format choisi",
         "video_codec_label": "Format vidéo",
         "audio_codec_label": "Format audio",
         "codec_mpeg4": "MPEG-4 (Par défaut)",
@@ -220,6 +221,8 @@ TRANSLATIONS = {
         "convert_btn": "Démarrer la conversion",
         "stop_btn": "Arrêter",
         "lang_tooltip": "Choisir la langue",
+        "theme_tooltip_dark": "Passer au thème clair",
+        "theme_tooltip_light": "Passer au thème sombre",
         "waiting": "En attente",
         "converting": "Conversion...",
         "completed": "Terminé ✅",
@@ -247,13 +250,12 @@ TRANSLATIONS = {
         "drop_subtitle": "o haz clic para seleccionar (.mp4, .mov, .mkv)",
         "select_files": "Seleccionar videos",
         "mode_video": "Video + Audio recodificados",
-        "mode_audio": "Solo audio (Copia de flujo)",
+        "mode_audio": "Solo audio",
         "clear_list": "Limpiar lista",
         "queue_title": "Cola de conversión",
         "empty_queue": "Aún no se han agregado archivos",
         "settings_group": "Ajustes de codificación",
         "video_checkbox": "Recodificar video",
-        "video_subtitle": "Recodifica el flujo de video al formato elegido",
         "video_codec_label": "Formato de video",
         "audio_codec_label": "Formato de audio",
         "codec_mpeg4": "MPEG-4 (Predeterminado)",
@@ -264,6 +266,8 @@ TRANSLATIONS = {
         "convert_btn": "Iniciar conversión",
         "stop_btn": "Detener",
         "lang_tooltip": "Seleccionar idioma",
+        "theme_tooltip_dark": "Cambiar a tema claro",
+        "theme_tooltip_light": "Cambiar a tema oscuro",
         "waiting": "Esperando",
         "converting": "Convirtiendo...",
         "completed": "Completado ✅",
@@ -291,13 +295,12 @@ TRANSLATIONS = {
         "drop_subtitle": "ou clique para selecionar (.mp4, .mov, .mkv)",
         "select_files": "Selecionar Vídeos",
         "mode_video": "Vídeo + Áudio Recodificados",
-        "mode_audio": "Apenas Áudio (Cópia de Fluxo)",
+        "mode_audio": "Apenas Áudio",
         "clear_list": "Limpar Lista",
         "queue_title": "Fila de Conversão",
         "empty_queue": "Nenhum arquivo adicionado ainda",
         "settings_group": "Configurações de Codificação",
         "video_checkbox": "Recodificar Vídeo",
-        "video_subtitle": "Recodifica o fluxo de vídeo para o formato escolhido",
         "video_codec_label": "Formato de Vídeo",
         "audio_codec_label": "Formato de Áudio",
         "codec_mpeg4": "MPEG-4 (Padrão)",
@@ -308,6 +311,8 @@ TRANSLATIONS = {
         "convert_btn": "Iniciar Conversão",
         "stop_btn": "Parar",
         "lang_tooltip": "Selecionar Idioma",
+        "theme_tooltip_dark": "Mudar para tema claro",
+        "theme_tooltip_light": "Mudar para tema escuro",
         "waiting": "Aguardando",
         "converting": "Convertendo...",
         "completed": "Concluído ✅",
@@ -335,13 +340,12 @@ TRANSLATIONS = {
         "drop_subtitle": "oppure clicca per sfogliare (.mp4, .mov, .mkv)",
         "select_files": "Seleziona file video",
         "mode_video": "Video + Audio ricodificati",
-        "mode_audio": "Solo audio (Copia flusso)",
+        "mode_audio": "Solo audio",
         "clear_list": "Svuota elenco",
         "queue_title": "Coda di conversione",
         "empty_queue": "Nessun file aggiunto",
         "settings_group": "Impostazioni di codifica",
         "video_checkbox": "Ricodifica video",
-        "video_subtitle": "Ricodifica il flusso video nel formato scelto",
         "video_codec_label": "Formato video",
         "audio_codec_label": "Formato audio",
         "codec_mpeg4": "MPEG-4 (Predefinito)",
@@ -352,6 +356,8 @@ TRANSLATIONS = {
         "convert_btn": "Avvia conversione",
         "stop_btn": "Ferma",
         "lang_tooltip": "Seleziona lingua",
+        "theme_tooltip_dark": "Passa al tema chiaro",
+        "theme_tooltip_light": "Passa al tema scuro",
         "waiting": "In attesa",
         "converting": "Conversione...",
         "completed": "Completato ✅",
@@ -379,13 +385,12 @@ TRANSLATIONS = {
         "drop_subtitle": "lub kliknij, aby wybrać (.mp4, .mov, .mkv)",
         "select_files": "Wybierz pliki wideo",
         "mode_video": "Wideo + Audio (ponowne kodowanie)",
-        "mode_audio": "Tylko audio (kopia strumienia)",
+        "mode_audio": "Tylko audio",
         "clear_list": "Wyczyść listę",
         "queue_title": "Kolejka konwersji",
         "empty_queue": "Nie dodano jeszcze plików",
         "settings_group": "Ustawienia kodowania",
         "video_checkbox": "Koduj ponownie wideo",
-        "video_subtitle": "Koduje strumień wideo do wybranego formatu",
         "video_codec_label": "Format wideo",
         "audio_codec_label": "Format audio",
         "codec_mpeg4": "MPEG-4 (Domyślny)",
@@ -396,6 +401,8 @@ TRANSLATIONS = {
         "convert_btn": "Rozpocznij konwersję",
         "stop_btn": "Zatrzymaj",
         "lang_tooltip": "Wybierz język",
+        "theme_tooltip_dark": "Przełącz na jasny motyw",
+        "theme_tooltip_light": "Przełącz na ciemny motyw",
         "waiting": "Oczekuje",
         "converting": "Konwertowanie...",
         "completed": "Ukończono ✅",
@@ -423,13 +430,12 @@ TRANSLATIONS = {
         "drop_subtitle": "или нажмите для выбора (.mp4, .mov, .mkv)",
         "select_files": "Выбрать видеофайлы",
         "mode_video": "Перекодирование видео и аудио",
-        "mode_audio": "Только аудио (копия видеопотока)",
+        "mode_audio": "Только аудио",
         "clear_list": "Очистить список",
         "queue_title": "Очередь конвертации",
         "empty_queue": "Файлы ещё не добавлены",
         "settings_group": "Параметры кодирования",
         "video_checkbox": "Перекодировать видео",
-        "video_subtitle": "Перекодирует видеопоток в выбранный формат",
         "video_codec_label": "Формат видео",
         "audio_codec_label": "Формат аудио",
         "codec_mpeg4": "MPEG-4 (по умолчанию)",
@@ -440,6 +446,8 @@ TRANSLATIONS = {
         "convert_btn": "Начать конвертацию",
         "stop_btn": "Остановить",
         "lang_tooltip": "Выбрать язык",
+        "theme_tooltip_dark": "Переключить на светлую тему",
+        "theme_tooltip_light": "Переключить на тёмную тему",
         "waiting": "Ожидание",
         "converting": "Конвертация...",
         "completed": "Готово ✅",
@@ -467,13 +475,12 @@ TRANSLATIONS = {
         "drop_subtitle": "або натисніть для вибору (.mp4, .mov, .mkv)",
         "select_files": "Вибрати відеофайли",
         "mode_video": "Перекодування відео та аудіо",
-        "mode_audio": "Лише аудіо (копіювання відео)",
+        "mode_audio": "Лише аудіо",
         "clear_list": "Очистити список",
         "queue_title": "Черга конвертації",
         "empty_queue": "Файли ще не додано",
         "settings_group": "Параметри кодування",
         "video_checkbox": "Перекодувати відео",
-        "video_subtitle": "Перекодовує відеопотік у вибраний формат",
         "video_codec_label": "Формат відео",
         "audio_codec_label": "Формат аудіо",
         "codec_mpeg4": "MPEG-4 (за замовчуванням)",
@@ -484,6 +491,8 @@ TRANSLATIONS = {
         "convert_btn": "Почати конвертацію",
         "stop_btn": "Зупинити",
         "lang_tooltip": "Вибрати мову",
+        "theme_tooltip_dark": "Перемкнути на світлу тему",
+        "theme_tooltip_light": "Перемкнути на темну тему",
         "waiting": "Очікування",
         "converting": "Конвертація...",
         "completed": "Завершено ✅",
@@ -511,13 +520,12 @@ TRANSLATIONS = {
         "drop_subtitle": "或点击选择文件 (.mp4, .mov, .mkv)",
         "select_files": "选择视频文件",
         "mode_video": "视频 + 音频重新编码",
-        "mode_audio": "仅音频（视频流直接复制）",
+        "mode_audio": "仅音频",
         "clear_list": "清空列表",
         "queue_title": "转换队列",
         "empty_queue": "尚未添加文件",
         "settings_group": "编码设置",
         "video_checkbox": "重新编码视频",
-        "video_subtitle": "将视频流重新编码为所选格式",
         "video_codec_label": "视频格式",
         "audio_codec_label": "音频格式",
         "codec_mpeg4": "MPEG-4（默认）",
@@ -528,6 +536,8 @@ TRANSLATIONS = {
         "convert_btn": "开始转换",
         "stop_btn": "停止",
         "lang_tooltip": "选择语言",
+        "theme_tooltip_dark": "切换到浅色主题",
+        "theme_tooltip_light": "切换到深色主题",
         "waiting": "等待中",
         "converting": "正在转换...",
         "completed": "已完成 ✅",
@@ -555,13 +565,12 @@ TRANSLATIONS = {
         "drop_subtitle": "またはクリックして選択 (.mp4, .mov, .mkv)",
         "select_files": "動画ファイルを選択",
         "mode_video": "映像 + 音声を再エンコード",
-        "mode_audio": "音声のみ（映像はストリームコピー）",
+        "mode_audio": "音声のみ",
         "clear_list": "リストをクリア",
         "queue_title": "変換キュー",
         "empty_queue": "ファイルが追加されていません",
         "settings_group": "エンコード設定",
         "video_checkbox": "映像も再エンコードする",
-        "video_subtitle": "選択した形式で映像ストリームを再エンコードします",
         "video_codec_label": "映像フォーマット",
         "audio_codec_label": "音声フォーマット",
         "codec_mpeg4": "MPEG-4（デフォルト）",
@@ -572,6 +581,8 @@ TRANSLATIONS = {
         "convert_btn": "変換を開始",
         "stop_btn": "停止",
         "lang_tooltip": "言語を選択",
+        "theme_tooltip_dark": "ライトテーマに切り替え",
+        "theme_tooltip_light": "ダークテーマに切り替え",
         "waiting": "待機中",
         "converting": "変換中...",
         "completed": "完了 ✅",
@@ -599,13 +610,12 @@ TRANSLATIONS = {
         "drop_subtitle": "또는 클릭하여 파일 선택 (.mp4, .mov, .mkv)",
         "select_files": "비디오 파일 선택",
         "mode_video": "비디오 + 오디오 재인코딩",
-        "mode_audio": "오디오만 변환 (비디오 스트림 복사)",
+        "mode_audio": "오디오만",
         "clear_list": "목록 지우기",
         "queue_title": "변환 대기열",
         "empty_queue": "추가된 파일이 없습니다",
         "settings_group": "인코딩 설정",
         "video_checkbox": "비디오도 재인코딩",
-        "video_subtitle": "선택한 형식으로 비디오 스트림을 다시 인코딩합니다",
         "video_codec_label": "비디오 형식",
         "audio_codec_label": "오디오 형식",
         "codec_mpeg4": "MPEG-4 (기본값)",
@@ -616,6 +626,8 @@ TRANSLATIONS = {
         "convert_btn": "변환 시작",
         "stop_btn": "중지",
         "lang_tooltip": "언어 선택",
+        "theme_tooltip_dark": "라이트 테마로 전환",
+        "theme_tooltip_light": "다크 테마로 전환",
         "waiting": "대기 중",
         "converting": "변환 중...",
         "completed": "완료됨 ✅",
@@ -881,7 +893,7 @@ class DropCard(QFrame):
     def dropEvent(self, event: QDropEvent):
         self.setProperty("dragActive", False)
         self.style().unpolish(self)
-        self.style().polish(event and self)
+        self.style().polish(self)
         if not self.isEnabled():
             return
         collected = []
@@ -964,6 +976,12 @@ class MainWindow(QMainWindow):
         self.lang = saved_lang if saved_lang else detect_system_language()
         self.t = TRANSLATIONS[self.lang]
 
+        saved_theme = self.settings_data.get("theme")
+        if saved_theme in ("dark", "light"):
+            self.is_dark_theme = saved_theme == "dark"
+        else:
+            self.is_dark_theme = self.palette().color(QPalette.ColorRole.Window).lightness() < 160
+
         self.files_list: list[str] = []
         self.row_map: dict[str, tuple[QListWidgetItem, FileRowWidget]] = {}
         self.lang_actions: dict[str, QAction] = {}
@@ -986,7 +1004,7 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         self._build_ui()
-        self._apply_adwaita_style()
+        self._apply_resolve_style()
         self._apply_saved_options()
         self._refresh_language_checks()
         self._retranslate_ui()
@@ -1008,6 +1026,7 @@ class MainWindow(QMainWindow):
         a_idx = self.audio_codec_combo.currentIndex()
         payload = {
             "language": self.lang,
+            "theme": "dark" if self.is_dark_theme else "light",
             "convert_video": self.video_checkbox.isChecked(),
             "video_codec": self.video_codecs[v_idx][1] if 0 <= v_idx < len(self.video_codecs) else "mpeg4",
             "audio_codec": self.audio_codecs[a_idx][1] if 0 <= a_idx < len(self.audio_codecs) else "pcm_24",
@@ -1027,32 +1046,34 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # Libadwaita tarzı üst bar
         header = QFrame()
         header.setObjectName("headerBar")
+        header.setFixedHeight(44)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(18, 12, 14, 12)
-        header_layout.setSpacing(10)
+        header_layout.setContentsMargins(20, 0, 14, 0)
+        header_layout.setSpacing(6)
 
-        header_spacer = QWidget()
-        header_spacer.setFixedWidth(34)
+        self.mode_badge = QFrame()
+        self.mode_badge.setObjectName("modeBadge")
+        badge_layout = QHBoxLayout(self.mode_badge)
+        badge_layout.setContentsMargins(10, 4, 12, 4)
+        badge_layout.setSpacing(7)
 
-        title_col = QVBoxLayout()
-        title_col.setSpacing(2)
-        title_col.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.mode_dot = QLabel("●")
+        self.mode_dot.setObjectName("modeDot")
 
-        self.header_title = QLabel()
-        self.header_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.header_title.setObjectName("headerTitle")
+        self.mode_label = QLabel()
+        self.mode_label.setObjectName("modeLabel")
+        self.mode_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
-        self.header_subtitle = QLabel()
-        self.header_subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.header_subtitle.setObjectName("headerSubtitle")
+        badge_layout.addWidget(self.mode_dot)
+        badge_layout.addWidget(self.mode_label)
 
-        title_col.addWidget(self.header_title)
-        title_col.addWidget(self.header_subtitle)
+        self.theme_btn = QToolButton()
+        self.theme_btn.setObjectName("headerIconBtn")
+        self.theme_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.theme_btn.clicked.connect(self._on_toggle_theme)
 
-        # Dil menüsü butonu
         self.lang_btn = QToolButton()
         self.lang_btn.setObjectName("headerIconBtn")
         self.lang_btn.setText("🌐")
@@ -1074,23 +1095,21 @@ class MainWindow(QMainWindow):
 
         self.lang_btn.setMenu(lang_menu)
 
-        header_layout.addWidget(header_spacer)
-        header_layout.addLayout(title_col, 1)
-        header_layout.addWidget(self.lang_btn)
+        header_layout.addWidget(self.mode_badge, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        header_layout.addStretch(1)
+        header_layout.addWidget(self.theme_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        header_layout.addWidget(self.lang_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         root.addWidget(header)
 
-        # İçerik alanı
         content = QVBoxLayout()
-        content.setContentsMargins(20, 18, 20, 20)
+        content.setContentsMargins(20, 16, 20, 20)
         content.setSpacing(14)
 
-        # Sürükle-bırak kartı
         self.drop_card = DropCard()
         self.drop_card.clicked.connect(self._on_open_file_dialog)
         self.drop_card.files_dropped.connect(self._add_files)
         content.addWidget(self.drop_card)
 
-        # Ayarlar kartı
         settings_card = QFrame()
         settings_card.setObjectName("card")
         settings_layout = QVBoxLayout(settings_card)
@@ -1110,12 +1129,7 @@ class MainWindow(QMainWindow):
         self.video_checkbox.setChecked(True)
         self.video_checkbox.toggled.connect(self._on_video_toggled)
 
-        self.video_sub_lbl = QLabel()
-        self.video_sub_lbl.setObjectName("captionLabel")
-        self.video_sub_lbl.setContentsMargins(26, 0, 0, 0)
-
         video_left.addWidget(self.video_checkbox)
-        video_left.addWidget(self.video_sub_lbl)
 
         self.video_codec_combo = QComboBox()
         self.video_codec_combo.setMinimumWidth(205)
@@ -1143,7 +1157,6 @@ class MainWindow(QMainWindow):
 
         content.addWidget(settings_card)
 
-        # Kuyruk başlığı
         queue_header = QHBoxLayout()
         self.queue_title_lbl = QLabel()
         self.queue_title_lbl.setObjectName("sectionHeading")
@@ -1157,7 +1170,6 @@ class MainWindow(QMainWindow):
         queue_header.addWidget(self.clear_btn)
         content.addLayout(queue_header)
 
-        # Kuyruk kartı
         queue_card = QFrame()
         queue_card.setObjectName("queueCard")
         queue_layout = QVBoxLayout(queue_card)
@@ -1178,7 +1190,6 @@ class MainWindow(QMainWindow):
 
         content.addWidget(queue_card, 1)
 
-        # İlerleme çubuğu
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
@@ -1186,7 +1197,6 @@ class MainWindow(QMainWindow):
         self.progress_bar.setTextVisible(True)
         content.addWidget(self.progress_bar)
 
-        # Alt aksiyon butonları
         actions = QHBoxLayout()
         actions.setSpacing(10)
 
@@ -1210,41 +1220,50 @@ class MainWindow(QMainWindow):
 
         root.addLayout(content, 1)
 
-    def _apply_adwaita_style(self):
-        # Sistem koyu temasına göre Libadwaita esintili palet
-        palette = self.palette()
-        is_dark = palette.color(QPalette.ColorRole.Window).lightness() < 128
-
-        if is_dark:
-            bg = "#242424"
-            header_bg = "#303030"
-            card_bg = "#303030"
-            card_border = "#424242"
-            fg = "#ffffff"
-            muted = "#b0b0b0"
-            sep = "#454545"
-            hover = "#3a3a3a"
-            accent = "#3584e4"
-            accent_hover = "#4d94e8"
-            danger = "#c01c28"
-            danger_hover = "#e01b24"
-            drop_bg = "#2b2b2b"
-            drop_hover_bg = "rgba(53, 132, 228, 0.14)"
+    def _apply_resolve_style(self):
+        if self.is_dark_theme:
+            bg = "#29282E"
+            header_bg = "#222126"
+            card_bg = "#222126"
+            card_border = "#3E3D46"
+            fg = "#ECEBEF"
+            muted = "#A6A4B0"
+            sep = "#27262C"
+            hover = "#34333B"
+            accent = "#3D7AD6"
+            accent_hover = "#548EE6"
+            danger = "#C93B3B"
+            danger_hover = "#DF4F4F"
+            drop_bg = "#1D1C21"
+            drop_hover_bg = "rgba(61, 122, 214, 0.14)"
+            video_badge_bg = "rgba(224, 150, 38, 0.16)"
+            video_badge_border = "rgba(224, 150, 38, 0.38)"
+            audio_badge_bg = "rgba(56, 176, 108, 0.16)"
+            audio_badge_border = "rgba(56, 176, 108, 0.38)"
         else:
-            bg = "#fafafa"
-            header_bg = "#ebebeb"
-            card_bg = "#ffffff"
-            card_border = "#e0e0e0"
-            fg = "#242424"
-            muted = "#6e6e6e"
-            sep = "#e6e6e6"
-            hover = "#f2f2f2"
-            accent = "#3584e4"
-            accent_hover = "#1c71d8"
-            danger = "#e01b24"
-            danger_hover = "#c01c28"
-            drop_bg = "#f4f4f4"
-            drop_hover_bg = "rgba(53, 132, 228, 0.08)"
+            bg = "#F1F0F4"
+            header_bg = "#E5E4E8"
+            card_bg = "#D6D5DA"
+            card_border = "#AEACB6"
+            fg = "#18191D"
+            muted = "#54525D"
+            sep = "#C3C2C8"
+            hover = "#C7C5CE"
+            accent = "#2F6BC4"
+            accent_hover = "#2458A6"
+            danger = "#C23636"
+            danger_hover = "#A82A2A"
+            drop_bg = "#DCDCE1"
+            drop_hover_bg = "rgba(47, 107, 196, 0.11)"
+            video_badge_bg = "rgba(196, 126, 20, 0.14)"
+            video_badge_border = "rgba(196, 126, 20, 0.34)"
+            audio_badge_bg = "rgba(37, 148, 86, 0.14)"
+            audio_badge_border = "rgba(37, 148, 86, 0.34)"
+
+        self.theme_btn.setText("☀️" if self.is_dark_theme else "🌙")
+        self.theme_btn.setToolTip(
+            self.t["theme_tooltip_dark"] if self.is_dark_theme else self.t["theme_tooltip_light"]
+        )
 
         self.setStyleSheet(
             f"""
@@ -1257,42 +1276,56 @@ class MainWindow(QMainWindow):
                 background-color: {header_bg};
                 border-bottom: 1px solid {card_border};
             }}
-            QLabel#headerTitle {{
-                font-size: 14px;
-                font-weight: 700;
-                color: {fg};
+            QFrame#modeBadge[mode="video"] {{
+                background-color: {video_badge_bg};
+                border: 1px solid {video_badge_border};
+                border-radius: 6px;
             }}
-            QLabel#headerSubtitle[mode="video"] {{
-                font-size: 11px;
-                font-weight: 600;
-                color: #e08600;
+            QFrame#modeBadge[mode="audio"] {{
+                background-color: {audio_badge_bg};
+                border: 1px solid {audio_badge_border};
+                border-radius: 6px;
             }}
-            QLabel#headerSubtitle[mode="audio"] {{
-                font-size: 11px;
+            QLabel#modeDot[mode="video"] {{
+                color: #f59e0b;
+                font-size: 8px;
+            }}
+            QLabel#modeDot[mode="audio"] {{
+                color: #22c55e;
+                font-size: 8px;
+            }}
+            QLabel#modeLabel[mode="video"] {{
+                font-size: 11.5px;
                 font-weight: 600;
-                color: #26a269;
+                color: #f59e0b;
+            }}
+            QLabel#modeLabel[mode="audio"] {{
+                font-size: 11.5px;
+                font-weight: 600;
+                color: #22c55e;
             }}
             QToolButton#headerIconBtn {{
                 background: transparent;
-                border: none;
-                border-radius: 8px;
-                padding: 6px 8px;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                padding: 5px 8px;
                 font-size: 15px;
                 color: {fg};
             }}
             QToolButton#headerIconBtn:hover {{
                 background-color: {hover};
+                border-color: {card_border};
             }}
             QToolButton#headerIconBtn::menu-indicator {{
                 image: none;
             }}
             QFrame#dropCard {{
                 background-color: {drop_bg};
-                border: 1px dashed {muted};
-                border-radius: 14px;
+                border: 1px dashed {card_border};
+                border-radius: 8px;
             }}
             QFrame#dropCard:hover, QFrame#dropCard[dragActive="true"] {{
-                border: 1.5px dashed {accent};
+                border: 1px dashed {accent};
                 background-color: {drop_hover_bg};
             }}
             QLabel#dropIcon {{
@@ -1310,7 +1343,7 @@ class MainWindow(QMainWindow):
             QFrame#card, QFrame#queueCard {{
                 background-color: {card_bg};
                 border: 1px solid {card_border};
-                border-radius: 12px;
+                border-radius: 8px;
             }}
             QFrame#cardSeparator {{
                 color: {sep};
@@ -1332,8 +1365,11 @@ class MainWindow(QMainWindow):
                 background-color: {bg};
                 color: {fg};
                 border: 1px solid {card_border};
-                border-radius: 8px;
+                border-radius: 6px;
                 padding: 6px 10px;
+            }}
+            QComboBox:hover {{
+                border-color: {accent};
             }}
             QComboBox:disabled {{
                 color: {muted};
@@ -1357,7 +1393,7 @@ class MainWindow(QMainWindow):
             QToolButton#rowRemoveBtn {{
                 background: transparent;
                 border: none;
-                border-radius: 14px;
+                border-radius: 6px;
                 width: 28px;
                 height: 28px;
                 color: {muted};
@@ -1365,23 +1401,24 @@ class MainWindow(QMainWindow):
             }}
             QToolButton#rowRemoveBtn:hover {{
                 background-color: {hover};
-                color: {danger};
+                color: {danger_hover};
             }}
             QPushButton#flatBtn {{
                 background: transparent;
-                border: none;
-                border-radius: 8px;
+                border: 1px solid transparent;
+                border-radius: 6px;
                 padding: 5px 10px;
                 font-weight: 600;
-                color: {accent};
+                color: {accent_hover};
             }}
             QPushButton#flatBtn:hover {{
                 background-color: {drop_hover_bg};
+                border-color: {card_border};
             }}
             QProgressBar {{
                 background-color: {card_bg};
                 border: 1px solid {card_border};
-                border-radius: 9px;
+                border-radius: 6px;
                 height: 18px;
                 text-align: center;
                 font-size: 11px;
@@ -1390,13 +1427,13 @@ class MainWindow(QMainWindow):
             }}
             QProgressBar::chunk {{
                 background-color: {accent};
-                border-radius: 8px;
+                border-radius: 5px;
             }}
             QPushButton#primaryPillBtn {{
                 background-color: {accent};
                 color: #ffffff;
-                border: none;
-                border-radius: 21px;
+                border: 1px solid {accent_hover};
+                border-radius: 8px;
                 font-weight: 700;
                 font-size: 14px;
                 padding: 0 20px;
@@ -1405,13 +1442,15 @@ class MainWindow(QMainWindow):
                 background-color: {accent_hover};
             }}
             QPushButton#primaryPillBtn:disabled {{
-                opacity: 0.55;
+                background-color: {card_bg};
+                color: {muted};
+                border-color: {card_border};
             }}
             QPushButton#destructivePillBtn {{
                 background-color: {danger};
                 color: #ffffff;
-                border: none;
-                border-radius: 21px;
+                border: 1px solid {danger_hover};
+                border-radius: 8px;
                 font-weight: 700;
                 font-size: 14px;
                 padding: 0 18px;
@@ -1422,22 +1461,22 @@ class MainWindow(QMainWindow):
             QPushButton#destructivePillBtn:disabled {{
                 background-color: {card_bg};
                 color: {muted};
-                border: 1px solid {card_border};
+                border-color: {card_border};
             }}
             QMenu#langMenu {{
                 background-color: {card_bg};
                 color: {fg};
                 border: 1px solid {card_border};
-                border-radius: 10px;
+                border-radius: 6px;
                 padding: 4px;
             }}
             QMenu#langMenu::item {{
                 padding: 6px 24px 6px 12px;
-                border-radius: 6px;
+                border-radius: 4px;
             }}
             QMenu#langMenu::item:selected {{
                 background-color: {drop_hover_bg};
-                color: {accent};
+                color: {accent_hover};
             }}
             """
         )
@@ -1491,11 +1530,14 @@ class MainWindow(QMainWindow):
 
     def _update_mode_ui(self, video_enabled: bool):
         self.video_codec_combo.setEnabled(video_enabled and not self.is_running)
+        mode = "video" if video_enabled else "audio"
         mode_text = self.t["mode_video"] if video_enabled else self.t["mode_audio"]
-        self.header_subtitle.setText(mode_text)
-        self.header_subtitle.setProperty("mode", "video" if video_enabled else "audio")
-        self.header_subtitle.style().unpolish(self.header_subtitle)
-        self.header_subtitle.style().polish(self.header_subtitle)
+        self.mode_label.setText(mode_text)
+
+        for widget in (self.mode_badge, self.mode_dot, self.mode_label):
+            widget.setProperty("mode", mode)
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
 
     def _update_queue_count(self):
         count = len(self.files_list)
@@ -1515,6 +1557,11 @@ class MainWindow(QMainWindow):
     def _on_option_changed(self, _index: int):
         self._save_settings()
 
+    def _on_toggle_theme(self):
+        self.is_dark_theme = not self.is_dark_theme
+        self._apply_resolve_style()
+        self._save_settings()
+
     def _on_select_language(self, lang_code: str):
         if lang_code not in TRANSLATIONS or lang_code == self.lang:
             return
@@ -1526,13 +1573,14 @@ class MainWindow(QMainWindow):
 
     def _retranslate_ui(self):
         self.setWindowTitle(self.t["window_title"])
-        self.header_title.setText(self.t["window_title"])
         self.lang_btn.setToolTip(self.t["lang_tooltip"])
+        self.theme_btn.setToolTip(
+            self.t["theme_tooltip_dark"] if self.is_dark_theme else self.t["theme_tooltip_light"]
+        )
         self.drop_card.title_label.setText(self.t["drop_title"])
         self.drop_card.subtitle_label.setText(self.t["drop_subtitle"])
         self.settings_group_lbl.setText(self.t["settings_group"])
         self.video_checkbox.setText(self.t["video_checkbox"])
-        self.video_sub_lbl.setText(self.t["video_subtitle"])
         self.audio_codec_label.setText(self.t["audio_codec_label"])
         self.clear_btn.setText(self.t["clear_list"])
         self.empty_label.setText(self.t["empty_queue"])
@@ -1652,6 +1700,7 @@ class MainWindow(QMainWindow):
         self.convert_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
         self.clear_btn.setEnabled(False)
+        self.theme_btn.setEnabled(False)
         self.lang_btn.setEnabled(False)
         self.drop_card.setEnabled(False)
         self.video_checkbox.setEnabled(False)
@@ -1698,6 +1747,7 @@ class MainWindow(QMainWindow):
         self.convert_btn.setEnabled(True)
         self.stop_btn.setEnabled(False)
         self.clear_btn.setEnabled(True)
+        self.theme_btn.setEnabled(True)
         self.lang_btn.setEnabled(True)
         self.drop_card.setEnabled(True)
         self.video_checkbox.setEnabled(True)
