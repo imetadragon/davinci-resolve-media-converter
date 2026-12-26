@@ -1,4 +1,4 @@
-# <img src="AppDir/davinci-converter.svg" alt="Icon" width="48" align="absmiddle"> DaVinci Media Converter (Linux)
+# <img src="AppDir/media-converter-for-resolve.svg" alt="Icon" width="48" align="absmiddle"> Media Converter for Resolve (Linux)
 
 <img src="sample.png" alt="Screenshot" width="50%">
 
