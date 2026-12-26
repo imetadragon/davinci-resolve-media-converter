@@ -1,9 +1,9 @@
 set shell := ["bash", "-uc"]
 
-app_name     := "davinci-converter"
+app_name     := "media-converter-for-resolve"
 appdir       := "AppDir"
-src          := "davinci-resolve-media-converter-pyqt6.py"
-out_appimage := "DaVinci_Resolve_Media_Converter-x86_64.AppImage"
+src          := "media-converter-for-resolve.py"
+out_appimage := "Media_Converter_for_Resolve-x86_64.AppImage"
 appimagetool := "./appimagetool-x86_64.AppImage"
 ffmpeg_src   := "./vendor/ffmpeg"
 venv_py      := ".venv/bin/python"
@@ -25,7 +25,7 @@ prepare: build-bin
     @mkdir -p {{appdir}}/usr/bin {{appdir}}/usr/share/applications
     @cp -f dist/{{app_name}} {{appdir}}/usr/bin/{{app_name}}
     @cp -f {{ffmpeg_src}} {{appdir}}/usr/bin/ffmpeg
-    @cp -f {{appdir}}/davinci-converter.desktop {{appdir}}/usr/share/applications/davinci-converter.desktop
+    @cp -f {{appdir}}/media-converter-for-resolve.desktop {{appdir}}/usr/share/applications/media-converter-for-resolve.desktop
     @chmod +x {{appdir}}/usr/bin/{{app_name}} {{appdir}}/usr/bin/ffmpeg {{appdir}}/AppRun {{appimagetool}}
 
 appimage: prepare
